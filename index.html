@@ -3,133 +3,141 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Path Choice Clicker</title>
+    <title>Action Clicker: Precision Pro</title>
     <style>
         :root {
-            --bg: #0f0f0f;
-            --panel: #1a1a1a;
-            --text: #ffffff;
-            --accent: #00d1b2;
-            --less-color: #ff3860;
-            --normal-color: #209cee;
-            --more-color: #ffdd57;
+            --bg: #0a0a0a;
+            --panel: #141414;
+            --text: #e0e0e0;
+            --accent: #00ff88;
+            --super-color: #a29bfe;
         }
 
         body {
-            font-family: 'Segoe UI', sans-serif;
+            font-family: 'Consolas', 'Courier New', monospace;
             background-color: var(--bg);
             color: var(--text);
-            margin: 0;
             display: flex;
             justify-content: center;
-            align-items: center;
-            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
         }
 
-        /* Selection Screen */
         #selection-screen {
             text-align: center;
             background: var(--panel);
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            padding: 50px;
+            border: 1px solid #333;
             max-width: 800px;
+            margin-top: 10%;
         }
 
-        .path-options {
-            display: flex;
+        .path-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
             gap: 20px;
             margin-top: 30px;
         }
 
         .path-card {
-            background: #252525;
+            background: #1c1c1c;
             padding: 20px;
-            border-radius: 15px;
-            flex: 1;
+            border: 1px solid #444;
             cursor: pointer;
-            transition: transform 0.2s, border 0.2s;
-            border: 2px solid transparent;
+            transition: background 0.2s;
         }
 
-        .path-card:hover { transform: scale(1.05); border-color: var(--accent); }
-        .path-card.less { border-bottom: 5px solid var(--less-color); }
-        .path-card.normal { border-bottom: 5px solid var(--normal-color); }
-        .path-card.more { border-bottom: 5px solid var(--more-color); }
+        .path-card:hover { background: #252525; border-color: var(--accent); }
 
-        /* Game Screen */
-        #game-screen { display: none; width: 90%; max-width: 1100px; flex-direction: column; gap: 20px; }
+        #game-screen { display: none; width: 100%; max-width: 1000px; flex-direction: column; gap: 20px; }
 
-        .stats { background: var(--panel); padding: 20px; border-radius: 15px; text-align: center; }
-        .main-click-btn {
-            background: var(--accent); border: none; padding: 25px 50px; font-size: 20px;
-            font-weight: bold; color: #000; border-radius: 10px; cursor: pointer; margin: 15px;
+        .stats-header {
+            background: var(--panel);
+            padding: 30px;
+            border: 1px solid #333;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .main-btn {
+            background: none; border: 2px solid var(--accent); color: var(--accent);
+            padding: 20px 40px; font-size: 1.5rem; cursor: pointer;
+            margin: 20px; text-transform: uppercase; font-weight: bold;
+        }
+
+        .auto-panel {
+            background: #1a1a1a;
+            padding: 15px;
+            border: 1px solid #333;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            align-items: center;
+            margin-bottom: 10px;
         }
 
         .upgrade-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 15px;
         }
 
-        .upgrade-item {
-            background: var(--panel);
-            padding: 15px;
-            border-radius: 10px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+        .upgrade-card {
+            background: var(--panel); padding: 15px; border: 1px solid #222;
         }
 
         .buy-btn {
-            background: #333; color: white; border: none; padding: 10px;
-            border-radius: 5px; cursor: pointer; margin-top: 10px;
+            width: 100%; background: #2a2a2a; color: #fff; border: 1px solid #444; 
+            padding: 10px; cursor: pointer; margin-top: 10px; font-weight: bold;
         }
-        .buy-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
-        .footer-controls { margin-top: 30px; opacity: 0.7; font-size: 0.9rem; }
-        button.text-btn { background: none; border: 1px solid #555; color: #aaa; cursor: pointer; padding: 5px 10px; }
+        .buy-btn:disabled { color: #555; border-color: #222; opacity: 0.5; }
+
+        input[type="number"] {
+            background: #000; color: var(--accent); border: 1px solid #444;
+            padding: 5px; width: 80px; text-align: center;
+        }
+
+        .footer { margin-top: 50px; text-align: center; opacity: 0.6; }
+        .save-btn { background: none; border: 1px solid #444; color: #aaa; padding: 5px 10px; cursor: pointer; }
     </style>
 </head>
 <body>
 
     <div id="selection-screen">
-        <h1>Choose Your Progression Path</h1>
-        <p>This choice is permanent for this save file.</p>
-        <div class="path-options">
-            <div class="path-card less" onclick="game.start('less')">
-                <h3>Less Presses</h3>
-                <p>High cost, extreme rewards per click. Best if you don't click often.</p>
-            </div>
-            <div class="path-card normal" onclick="game.start('normal')">
-                <h3>Normal Presses</h3>
-                <p>Balanced costs and rewards. The standard experience.</p>
-            </div>
-            <div class="path-card more" onclick="game.start('more')">
-                <h3>More Presses</h3>
-                <p>Cheap upgrades, low rewards. Best for high-speed clickers.</p>
-            </div>
+        <h1>LOAD PROTOCOL</h1>
+        <div class="path-grid">
+            <div class="path-card" onclick="game.start('less')"><h3 style="color:#ff4757">LESS</h3><small>Slow/Heavy</small></div>
+            <div class="path-card" onclick="game.start('normal')"><h3 style="color:#54a0ff">NORMAL</h3><small>Standard</small></div>
+            <div class="path-card" onclick="game.start('more')"><h3 style="color:#feca57">MORE</h3><small>Fast/Light</small></div>
+            <div class="path-card" onclick="game.start('super')"><h3 style="color:var(--super-color)">CRIPPLING</h3><small>Starts at $0.02</small></div>
         </div>
     </div>
 
     <div id="game-screen">
-        <div class="stats">
-            <h2 id="path-title">Path: -</h2>
-            <h1>Money: $<span id="money">0</span></h1>
-            <p>Multiplier: <span id="multi">1.00</span>x | Per Click: $<span id="mpp">1.00</span></p>
-            <button class="main-click-btn" onclick="game.click()">DO SOMETHING</button>
-            <br>
-            <button class="text-btn" style="color: #9c27b0;" onclick="game.rebirth()">REBIRTH ($10k)</button>
+        <div class="stats-header">
+            <h1 style="font-size: 3.5rem; margin: 0;">$<span id="money">0.0000</span></h1>
+            <p>MPP: $<span id="mpp">0.0000</span> | Multi: <span id="multi">1.00</span>x</p>
+            <button class="main-btn" onclick="game.click()">Perform Action</button>
+
+            <div class="auto-panel">
+                <label><input type="checkbox" id="auto-toggle" onchange="game.toggleAuto()"> <strong>AUTO MODE</strong></label>
+                <label>Refresh Rate: <input type="number" id="disp-rate" value="8" min="1" max="1000"> ms</label>
+                <button class="buy-btn" style="width:auto; margin:0; padding: 5px 15px;" id="rb-btn" onclick="game.rebirth()">REBIRTH ($<span id="rb-cost">50000</span>)</button>
+            </div>
+            <small style="color: #666;">Rebirths: <span id="rb-count">0</span> (+0.15x each)</small>
         </div>
 
-        <div class="upgrade-grid" id="upgrades-container">
-            </div>
+        <div class="upgrade-grid" id="upgrades-container"></div>
 
-        <div class="footer-controls">
-            <button class="text-btn" onclick="game.exportJSON()">Export JSON Save</button>
-            <button class="text-btn" onclick="document.getElementById('fileIn').click()">Import JSON Save</button>
-            <button class="text-btn" onclick="game.reset()">Hard Reset</button>
+        <div class="footer">
+            <button class="save-btn" onclick="game.exportJSON()">Export JSON Save</button>
+            <button class="save-btn" onclick="document.getElementById('fileIn').click()">Import JSON Save</button>
             <input type="file" id="fileIn" style="display:none" onchange="game.importJSON(event)">
+            <br><br>
+            <button class="save-btn" onclick="game.hardReset()" style="color:red">Hard Reset</button>
         </div>
     </div>
 
@@ -138,49 +146,50 @@
             money: 0,
             rebirths: 0,
             currentPath: null,
-            upgradeLevels: Array(12).fill(0),
+            levels: Array(12).fill(0),
+            autoActive: false,
+            
+            // Logic timing
+            lastTick: performance.now(),
+            uiAccumulator: 0,
 
-            // Paths define the "Scaling Factor" for rewards and costs
             pathData: {
-                less:   { title: "Less Presses",   costMod: 2.5,  gainMod: 15.0 },
-                normal: { title: "Normal Presses", costMod: 1.0,  gainMod: 1.0  },
-                more:   { title: "More Presses",   costMod: 0.4,  gainMod: 0.15 }
+                less:   { costMod: 5.0, gainMod: 25.0,  base: 1.00 },
+                normal: { costMod: 1.0, gainMod: 1.0,   base: 1.00 },
+                more:   { costMod: 0.2, gainMod: 0.05,  base: 1.00 },
+                super:  { costMod: 0.1, gainMod: 0.005, base: 0.02 }
             },
 
-            // 12 generic upgrade templates
-            upgradeTemplates: [
-                { n: "Effort", bC: 10, bG: 1 },    { n: "Tools", bC: 100, bG: 8 },
-                { n: "Focus", bC: 500, bG: 45 },   { n: "Skill", bC: 2500, bG: 250 },
-                { n: "Energy", bC: 10000, bG: 1200}, { n: "Quality", bC: 50000, bG: 7000 },
-                { n: "Speed", bC: 150000, bG: 22000}, { n: "Logic", bC: 500000, bG: 85000 },
-                { n: "System", bC: 1200000, bG: 250000}, { n: "Mastery", bC: 5000000, bG: 1200000 },
-                { n: "Empire", bC: 25000000, bG: 7000000}, { n: "Godhood", bC: 100000000, bG: 30000000 }
+            templates: [
+                { n: "Scrap", bC: 10, bG: 0.5 }, { n: "Gear", bC: 100, bG: 6 },
+                { n: "Wire", bC: 750, bG: 40 }, { n: "Valve", bC: 5000, bG: 280 },
+                { n: "Circuit", bC: 40000, bG: 2000 }, { n: "Engine", bC: 250000, bG: 14000 },
+                { n: "Reactor", bC: 1500000, bG: 90000 }, { n: "Network", bC: 10000000, bG: 600000 },
+                { n: "Satellite", bC: 80000000, bG: 5000000 }, { n: "Colony", bC: 600000000, bG: 40000000 },
+                { n: "Star", bC: 5000000000, bG: 350000000 }, { n: "Void", bC: 50000000000, bG: 4000000000 }
             ],
 
-            start(pathType) {
-                this.currentPath = pathType;
+            start(path) {
+                this.currentPath = path;
                 document.getElementById('selection-screen').style.display = 'none';
                 document.getElementById('game-screen').style.display = 'flex';
-                document.getElementById('path-title').innerText = `Path: ${this.pathData[pathType].title}`;
-                this.renderUpgrades();
-                this.updateUI();
+                this.render();
+                this.gameLoop(); 
             },
 
-            getMultiplier() { return 1 + (this.rebirths * 0.15); },
+            getMulti() { return 1 + (this.rebirths * 0.15); },
+            getRebirthCost() { return 50000 * Math.pow(10, this.rebirths); },
 
             getMPP() {
-                let base = 1;
-                const mod = this.pathData[this.currentPath].gainMod;
-                this.upgradeLevels.forEach((lvl, i) => {
-                    base += (lvl * this.upgradeTemplates[i].bG * mod);
-                });
-                return base * this.getMultiplier();
+                const p = this.pathData[this.currentPath];
+                let bonus = 0;
+                this.levels.forEach((lvl, i) => bonus += (lvl * this.templates[i].bG * p.gainMod));
+                return (p.base + bonus) * this.getMulti();
             },
 
-            getCost(index) {
-                const base = this.upgradeTemplates[index].bC;
+            getCost(i) {
                 const mod = this.pathData[this.currentPath].costMod;
-                return Math.floor((base * mod) * Math.pow(1.2, this.upgradeLevels[index]));
+                return Math.floor((this.templates[i].bC * mod) * Math.pow(1.55, this.levels[i]));
             },
 
             click() {
@@ -188,106 +197,128 @@
                 this.updateUI();
             },
 
+            toggleAuto() {
+                this.autoActive = document.getElementById('auto-toggle').checked;
+            },
+
+            // CORE GAME LOOP: Runs at maximum browser speed (usually 60-120fps)
+            gameLoop() {
+                const now = performance.now();
+                const dt = now - this.lastTick;
+                this.lastTick = now;
+
+                if (this.autoActive) {
+                    // Formula: (MPP / 10) per second.
+                    const mps = this.getMPP() / 10;
+                    this.money += (mps * dt) / 1000;
+                }
+
+                // Handle visual refresh rate
+                this.uiAccumulator += dt;
+                const refreshRate = parseInt(document.getElementById('disp-rate').value) || 8;
+                
+                if (this.uiAccumulator >= refreshRate) {
+                    this.updateUI();
+                    this.uiAccumulator = 0;
+                }
+
+                requestAnimationFrame(() => this.gameLoop());
+            },
+
             buy(i) {
                 const cost = this.getCost(i);
                 if (this.money >= cost) {
                     this.money -= cost;
-                    this.upgradeLevels[i]++;
-                    this.renderUpgrades();
-                    this.updateUI();
+                    this.levels[i]++;
+                    this.render();
                 }
             },
 
             rebirth() {
-                if (this.money >= 10000) {
+                const cost = this.getRebirthCost();
+                if (this.money >= cost) {
                     this.money = 0;
                     this.rebirths++;
-                    this.upgradeLevels = Array(12).fill(0);
-                    this.renderUpgrades();
-                    this.updateUI();
+                    this.levels = Array(12).fill(0);
+                    this.render();
                 }
             },
 
             updateUI() {
-                document.getElementById('money').innerText = Math.floor(this.money).toLocaleString();
-                document.getElementById('multi').innerText = this.getMultiplier().toFixed(2);
-                document.getElementById('mpp').innerText = this.getMPP().toLocaleString(undefined, {maximumFractionDigits: 2});
+                document.getElementById('money').innerText = this.money.toFixed(6);
+                document.getElementById('mpp').innerText = this.getMPP().toFixed(4);
+                document.getElementById('multi').innerText = this.getMulti().toFixed(2);
+                document.getElementById('rb-count').innerText = this.rebirths;
                 
-                this.upgradeLevels.forEach((_, i) => {
+                const rbCost = this.getRebirthCost();
+                document.getElementById('rb-cost').innerText = rbCost.toLocaleString();
+                document.getElementById('rb-btn').disabled = this.money < rbCost;
+
+                this.levels.forEach((_, i) => {
                     const btn = document.getElementById(`btn-${i}`);
                     if (btn) btn.disabled = this.money < this.getCost(i);
                 });
             },
 
-            renderUpgrades() {
+            render() {
                 const container = document.getElementById('upgrades-container');
                 container.innerHTML = '';
-                this.upgradeTemplates.forEach((u, i) => {
+                this.templates.forEach((u, i) => {
                     const cost = this.getCost(i);
-                    const gain = (u.bG * this.pathData[this.currentPath].gainMod).toLocaleString();
+                    const gain = (u.bG * this.pathData[this.currentPath].gainMod).toFixed(4);
                     container.innerHTML += `
-                        <div class="upgrade-item">
-                            <div>
-                                <strong>${u.n}</strong> (Lvl ${this.upgradeLevels[i]})<br>
-                                <small>+$${gain}/click</small>
-                            </div>
-                            <button class="buy-btn" id="btn-${i}" onclick="game.buy(${i})">Buy: $${cost.toLocaleString()}</button>
+                        <div class="upgrade-card">
+                            <strong style="color:var(--accent)">${u.n}</strong> [Lv ${this.levels[i]}]<br>
+                            <small>+$${gain} / Click</small>
+                            <button class="buy-btn" id="btn-${i}" onclick="game.buy(${i})">$${cost.toLocaleString()}</button>
                         </div>
                     `;
                 });
             },
 
-            // --- JSON SAVING ---
+            // JSON SAVING
             exportJSON() {
-                const data = {
-                    money: this.money,
-                    rebirths: this.rebirths,
-                    path: this.currentPath,
-                    levels: this.upgradeLevels
-                };
+                const data = { m: this.money, r: this.rebirths, p: this.currentPath, l: this.levels, a: this.autoActive };
                 const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
-                a.download = 'save_data.json';
+                a.download = `save_${Date.now()}.json`;
                 a.click();
             },
 
             importJSON(e) {
                 const reader = new FileReader();
-                reader.onload = (event) => {
-                    const data = JSON.parse(event.target.result);
-                    this.money = data.money;
-                    this.rebirths = data.rebirths;
-                    this.currentPath = data.path;
-                    this.upgradeLevels = data.levels;
+                reader.onload = (ev) => {
+                    const d = JSON.parse(ev.target.result);
+                    this.money = d.m; this.rebirths = d.r; this.currentPath = d.p; 
+                    this.levels = d.l; this.autoActive = d.a;
+                    document.getElementById('auto-toggle').checked = d.a;
                     this.start(this.currentPath);
                 };
                 reader.readAsText(e.target.files[0]);
             },
 
-            reset() { if(confirm("Wipe all progress?")) { localStorage.clear(); location.reload(); } }
+            hardReset() { if(confirm("Wipe all data?")) { localStorage.clear(); location.reload(); } }
         };
 
-        // Try auto-load from localStorage if it exists
+        // Auto-save to localStorage every 5s
+        setInterval(() => {
+            if (game.currentPath) {
+                const data = { m: game.money, r: game.rebirths, p: game.currentPath, l: game.levels, a: game.autoActive };
+                localStorage.setItem('precision_save_v2', JSON.stringify(data));
+            }
+        }, 5000);
+
         window.onload = () => {
-            const local = localStorage.getItem('clicker_local');
-            if (local) {
-                const data = JSON.parse(local);
-                game.money = data.money;
-                game.rebirths = data.rebirths;
-                game.currentPath = data.path;
-                game.upgradeLevels = data.levels;
+            const saved = localStorage.getItem('precision_save_v2');
+            if (saved) {
+                const d = JSON.parse(saved);
+                game.money = d.m; game.rebirths = d.r; game.currentPath = d.p; 
+                game.levels = d.l; game.autoActive = d.a;
+                document.getElementById('auto-toggle').checked = d.a;
                 game.start(game.currentPath);
             }
         };
-
-        // Auto-save to localStorage
-        setInterval(() => {
-            if (game.currentPath) {
-                const data = { money: game.money, rebirths: game.rebirths, path: game.currentPath, levels: game.upgradeLevels };
-                localStorage.setItem('clicker_local', JSON.stringify(data));
-            }
-        }, 5000);
     </script>
 </body>
 </html>
